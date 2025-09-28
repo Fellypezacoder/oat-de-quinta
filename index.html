@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Caixa Registradora</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .caixa {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #2b6cb0;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-size: 14px;
+      color: #444;
+    }
+    input {
+      width: calc(100% - 12px);
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: #2b6cb0;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #234e85;
+    }
+    .produtos {
+      margin-top: 15px;
+      max-height: 150px;
+      overflow-y: auto;
+      background: #f9fbff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    .resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f4ff;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #222;
+      line-height: 1.5;
+    }
+    .acoes {
+      display: flex;
+      gap: 10px;
+    }
+    .acoes button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="caixa">
+    <h1>Caixa Registradora</h1>
+    
+    <label>Nome do Produto:</label>
+    <input type="text" id="nomeProduto" placeholder="Ex: Arroz">
+    
+    <label>Valor do Produto (R$):</label>
+    <input type="number" id="valorProduto" step="0.01" placeholder="Ex: 5.50">
+    
+    <button onclick="adicionarProduto()">Adicionar Produto</button>
+    
+    <div class="produtos" id="listaProdutos"></div>
+    
+    <label style="margin-top:15px;">Dinheiro recebido (R$):</label>
+    <input type="number" id="dinheiro" step="0.01" placeholder="Ex: 50.00">
+    
+    <div class="acoes">
+      <button onclick="finalizarCompra()">Finalizar Compra</button>
+      <button onclick="novaCompra()" style="background:#d9534f;">Nova Compra</button>
+    </div>
+    
+    <div id="saida" class="resultado" style="display:none;"></div>
+  </div>
+
+  <script>
+    let produtos = [];
+    
+    function adicionarProduto() {
+      let nome = document.getElementById("nomeProduto").value.trim();
+      let valor = parseFloat(document.getElementById("valorProduto").value);
+      
+      if (nome === "" || isNaN(valor) || valor <= 0) {
+        alert("Digite um nome e um valor válido para o produto!");
+        return;
+      }
+      
+      produtos.push({ nome: nome, valor: valor });
+      atualizarLista();
+      
+      document.getElementById("nomeProduto").value = "";
+      document.getElementById("valorProduto").value = "";
+    }
+    
+    function atualizarLista() {
+      let lista = document.getElementById("listaProdutos");
+      lista.innerHTML = "";
+      produtos.forEach((p, i) => {
+        lista.innerHTML += `${i+1}. ${p.nome} — R$ ${p.valor.toFixed(2)}<br>`;
+      });
+    }
+    
+    function finalizarCompra() {
+      let dinheiro = parseFloat(document.getElementById("dinheiro").value);
+      let total = produtos.reduce((a,b) => a + b.valor, 0);
+      
+      if (produtos.length === 0) {
+        alert("Nenhum produto adicionado!");
+        return;
+      }
+      
+      if (isNaN(dinheiro) || dinheiro < total) {
+        alert("Dinheiro insuficiente!");
+        return;
+      }
+      
+            // Data e hora atuais
+      let agora = new Date();
+      let dataHora = agora.toLocaleString("pt-BR");
+      
+      // Cálculo ICMS (18%)
+      let icms = total * 0.18;
+      let troco = dinheiro - total;
+      
+      let recibo = `
+Lojas Preguiça Grande
+Data/Hora: ${dataHora}
+
+${produtos.map((p,i) => `${i+1}. ${p.nome}: R$ ${p.valor.toFixed(2)}`).join("\n")}
+-------------------------
+Subtotal: R$ ${total.toFixed(2)}
+ICMS (18%): R$ ${icms.toFixed(2)}
+Total c/ ICMS: R$ ${(total+icms).toFixed(2)}
+Dinheiro: R$ ${dinheiro.toFixed(2)}
+Troco: R$ ${(dinheiro - (total+icms)).toFixed(2)}
+      `;
+      
+      document.getElementById("saida").innerText = recibo;
+      document.getElementById("saida").style.display = "block";
+    }
+    
+    function novaCompra() {
+      produtos = [];
+      document.getElementById("listaProdutos").innerHTML = "";
+      document.getElementById("nomeProduto").value = "";
+      document.getElementById("valorProduto").value = "";
+      document.getElementById("dinheiro").value = "";
+      document.getElementById("saida").style.display = "none";
+    }
+      </script>
+
+  <!-- Rodapé -->
+  <footer>
+    Desenvolvido por Fellype
+  </footer>
+
+  <style>
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #666;
+      position: fixed;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+    }
+  </script>
+</body>
+</html>
